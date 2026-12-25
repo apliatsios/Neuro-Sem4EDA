@@ -25,6 +25,7 @@ configs/
     out/               archived results of the runs reported in the paper (JSON and Markdown)
 figures/               scripts that combine several configurations into the paper's figures
 data/fetch_data.py     downloads the HLSFactory data used by E2, E3 and model_mismatch
+data/generated/        episodes and telemetry produced by the co-simulation, as CSV
 ```
 
 The experiment code is the same in every configuration. Only the simulator changes, so each experiment
@@ -92,6 +93,13 @@ work on them directly, without re-running the experiments. For example:
 python ns.py e1_synthetic aggregate          # writes out/RESULTS.md and out/tables.tex
 python figures/fig_end_to_end.py             # writes figures/out/fig_end_to_end.pdf
 ```
+
+### Data as CSV
+
+`data/generated/` contains, for E1, E2 and E3, all 2,500 test episodes of seeds 1-5 (injected cause,
+failure, onset and failure times, design facts of the block) and the 1-minute telemetry of the test
+episodes of seed 1. The columns are described in `data/generated/README.md`. These files are for
+inspection without running the code. The experiments regenerate all data from the seeds.
 
 ### Reproducibility notes
 
