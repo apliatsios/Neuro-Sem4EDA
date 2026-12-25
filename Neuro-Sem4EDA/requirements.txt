@@ -1,0 +1,8 @@
+# Minimum versions. The paper used numpy 2.5, scipy 1.18, pandas 3.0, scikit-learn 1.9, torch 2.16 (CPU), rdflib 7.6, matplotlib 3.11.
+numpy>=2.0
+scipy>=1.13
+pandas>=2.2
+scikit-learn>=1.5
+torch>=2.4
+rdflib>=7.0
+matplotlib>=3.9

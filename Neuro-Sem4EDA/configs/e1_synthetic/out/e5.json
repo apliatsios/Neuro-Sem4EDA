@@ -1,0 +1,48 @@
+{
+ "equivalence": {
+  "episodes": 500,
+  "same_alert_time": 1.0,
+  "same_cause": 1.0,
+  "bridge_calls": 1754,
+  "triples_after": 13415,
+  "lat_ms_median": 56.76870450000138,
+  "lat_ms_p95": 80.98336169998105,
+  "example": {
+   "t": 82,
+   "tf": 103,
+   "text": "Root cause: DSP-driven thermal stress in Block1 (DSP util 75%, 66% of dynamic power). Recommendation: clock-gate / throttle DSP slices.",
+   "p": 0.7633930444717407
+  }
+ },
+ "scalability": [
+  {
+   "blocks": 10,
+   "triples": 2253,
+   "lat_ms_median": 66.14998499998137,
+   "lat_ms_p95": 94.62219039999407
+  },
+  {
+   "blocks": 100,
+   "triples": 4503,
+   "lat_ms_median": 51.4117540000143,
+   "lat_ms_p95": 77.91951265000989
+  },
+  {
+   "blocks": 1000,
+   "triples": 27003,
+   "lat_ms_median": 62.372593499986806,
+   "lat_ms_p95": 84.93214745001863
+  },
+  {
+   "blocks": 10000,
+   "triples": 252003,
+   "lat_ms_median": 54.374448999993774,
+   "lat_ms_p95": 71.30126184998741
+  }
+ ],
+ "lstm": {
+  "params": 4897,
+  "single_window_ms": 0.1325848420000284,
+  "batched_per_window_us": 14.833692000024712
+ }
+}

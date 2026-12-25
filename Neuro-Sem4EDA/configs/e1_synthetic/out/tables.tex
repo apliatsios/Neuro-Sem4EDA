@@ -1,0 +1,23 @@
+\begin{tabular}{lcccccc}\toprule
+Method & Precision & Recall & F1 & EDLT (min) & FP & $\tau$\\\midrule
+Sem4EDA (hard thresholds) [1] & 1.000 & 0 (early) & -- & 0 & 0 & --\\
+Sem4EDA (soft thresholds) & 0.479$\pm$0.019 & 0.815$\pm$0.039 & 0.603$\pm$0.025 & 23.9$\pm$0.7 & 121 & —\\
+Isolation Forest & 0.476$\pm$0.052 & 0.796$\pm$0.053 & 0.593$\pm$0.034 & 24.5$\pm$4.3 & 122 & 0.58\\
+Neuro-Sem4EDA (iForest backbone) & 0.572$\pm$0.046 & 0.810$\pm$0.036 & 0.669$\pm$0.026 & 25.1$\pm$4.0 & 84 & 0.57\\
+TCN & 0.588$\pm$0.093 & 0.748$\pm$0.099 & 0.648$\pm$0.030 & 30.3$\pm$7.2 & 78 & 0.91\\
+Neuro-Sem4EDA (TCN backbone) & 0.594$\pm$0.057 & 0.828$\pm$0.129 & 0.683$\pm$0.020 & 34.0$\pm$8.2 & 81 & 0.85\\
+GRU & 0.648$\pm$0.068 & 0.678$\pm$0.045 & 0.660$\pm$0.035 & 25.2$\pm$2.4 & 52 & 0.94\\
+Neuro-Sem4EDA (GRU backbone) & 0.620$\pm$0.087 & 0.806$\pm$0.133 & 0.689$\pm$0.020 & 31.4$\pm$7.9 & 74 & 0.87\\
+LSTM & 0.630$\pm$0.135 & 0.720$\pm$0.117 & 0.654$\pm$0.033 & 27.0$\pm$7.0 & 69 & 0.91\\
+Neuro-Sem4EDA (LSTM, same tau as LSTM) & 0.666$\pm$0.097 & 0.720$\pm$0.117 & 0.680$\pm$0.018 & 27.0$\pm$7.0 & 55 & 0.91\\
+Neuro-Sem4EDA (LSTM, own tau) & 0.590$\pm$0.051 & 0.877$\pm$0.116 & 0.699$\pm$0.027 & 34.4$\pm$4.6 & 85 & 0.81\\
+\bottomrule\end{tabular}
+
+\begin{tabular}{lccc}\toprule
+Explanation method & $n$ & Accuracy & 95\% CI\\\midrule
+Sem4EDA soft thresholds & 555 & 0.382 & [0.343, 0.423]\\
+LSTM + gradient×input attribution & 492 & 0.354 & [0.313, 0.397]\\
+Neuro-Sem4EDA, policy B (all LSTM alerts) & 492 & 0.843 & [0.809, 0.873]\\
+Neuro-Sem4EDA (strict) & 597 & 0.853 & [0.822, 0.879]\\
+\bottomrule\end{tabular}
+

@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the article."
+title: "Neuro-Sem4EDA"
+authors:
+  - family-names: Pliatsios
+    given-names: Antonios
+    email: aff01528@uowm.gr
+    affiliation: University of Western Macedonia
+  - family-names: Mpatos
+    given-names: Panagiotis
+    affiliation: University of Western Macedonia
+  - family-names: Dossis
+    given-names: Michael
+    affiliation: University of Western Macedonia
+license: MIT
