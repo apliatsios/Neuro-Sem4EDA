@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite the article."
 title: "Neuro-Sem4EDA: Neuro-Symbolic AI for Fault Prediction and Root-Cause Diagnosis in FPGA-Based EDA-IoT Systems (code and data)"
-version: "1.0"
+version: "1.1"
 repository-code: "https://github.com/apliatsios/Neuro-Sem4EDA"
 license: MIT
 authors:
