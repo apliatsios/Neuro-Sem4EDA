@@ -24,6 +24,7 @@ configs/
     sim.py             the configuration's simulator (the only file that differs between configurations)
     out/               archived results of the runs reported in the paper (JSON and Markdown)
 figures/               scripts that combine several configurations into the paper's figures
+ontology/              the Neuro-Sem4EDA OWL 2 ontology (Turtle)
 data/fetch_data.py     downloads the HLSFactory data used by E2, E3 and model_mismatch
 data/generated/        episodes and telemetry produced by the co-simulation, as CSV
 ```
@@ -68,6 +69,7 @@ On a two-core CPU, one seed of `run` takes several minutes per predictor.
 | End-to-end analysis and rule-initiated alerts | `python ns.py <config> end_to_end` for E1, E2 and E3, then `python figures/fig_end_to_end.py` |
 | Illustrative cases | `python ns.py e3_real_calibrated run 1`, then `python figures/fig_cases.py` |
 | Sensitivity to model mismatch | see below |
+| Persistent diagnosis history (graph database) | `python ns.py e3_real_calibrated run 1`, then `python ns.py e3_real_calibrated history_store 1` |
 
 Model mismatch: `MM` sets the mismatch level (0 to 1) and `MM_PARTS` the perturbed parameters
 (`power`, `leak`, `tau`, `gv`; all by default).
@@ -83,6 +85,36 @@ python figures/fig_model_mismatch.py
 Scripts that need trained models (`equivalence_and_cost`, `equivalence_real`, `figures/fig_cases.py`)
 read the models that `run` caches in `out/cache_seed<k>.pkl`. These caches are not part of the
 repository, so run `run` for the seed first. `end_to_end` retrains the LSTM if no cache exists.
+
+### Ontology
+
+`ontology/neuro-sem4eda.ttl` is the OWL 2 DL ontology used by the knowledge graph, the rules and the
+diagnosis history: 50 classes, 26 object properties, 30 data properties and 18 named individuals, in five
+modules (sensing aligned with SOSA/SSN; hardware and EDA design; prediction; diagnosis; diagnosis history).
+Each term is annotated with `sem:introducedIn` (Sem4EDA, the conference version, or the journal article),
+and data properties with their units. The IRIs use the namespace of the code, `http://example.org/sem4eda#`.
+
+```
+python ns.py e3_real_calibrated check_ontology
+```
+
+checks that every class and property the code writes is declared in the ontology and, if `owlready2` and
+Java are available, that ontology and data are consistent (HermiT reasoner).
+
+### Persistent diagnosis history
+
+`src/history.py` keeps an append-only history of the bridge's decisions in an
+[Oxigraph](https://github.com/oxigraph/oxigraph) RDF store on disk. Each record holds the alert (confidence,
+trends), the diagnosis (root cause, recommended action) and the design facts of the block, with timestamps
+(`sosa:resultTime`, `prov:generatedAtTime`) and the decision status (`sem:Diagnosed` or `sem:Withheld`).
+A confirmed failure is stored as a `sem:FailureEvent` (time, failure mode, confirmed cause), linked to the
+diagnosis it confirms with `sem:confirmedBy` and `sem:isCorrect`.
+
+`src/history_store.py` runs the test episodes of one seed through the SPARQL bridge, writes the store to
+`out/history_seed<k>/`, measures the cost of persisting, and answers example history queries (accuracy per
+confirmed cause, lead times, missed failures per mode, withheld alarms without a failure). Its results for
+E3, seed 1, are archived in `configs/e3_real_calibrated/out/history_seed1.json`. The data and queries are
+standard RDF and SPARQL 1.1, so they also work on Apache Jena Fuseki.
 
 ### Archived results
 

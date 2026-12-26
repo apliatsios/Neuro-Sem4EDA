@@ -1,0 +1,38 @@
+{
+ "seed": 1,
+ "tau": 0.85,
+ "decisions": 162,
+ "sparql_vs_vectorized_mismatches": 0,
+ "triples": 6306,
+ "store_bytes": 1367152,
+ "reason_ms_median": 34.97182400000298,
+ "persist_ms_median": 4.723860000002134,
+ "persist_ms_p95": 6.491072150004128,
+ "rc_accuracy_from_store": 0.9557522123893806,
+ "rc_accuracy_in_memory": 0.9557522123893806,
+ "detected_from_store": 113,
+ "detected_in_memory": 113,
+ "lead_min_mean_from_store": 31.212389380530972,
+ "edlt_in_memory": 31.212389380530972,
+ "accuracy_by_confirmed_cause": {
+  "CoolingFault": [
+   46,
+   46
+  ],
+  "LUTOverloadFault": [
+   56,
+   52
+  ],
+  "ThermalDSPFault": [
+   11,
+   10
+  ]
+ },
+ "missed_failures_by_mode": {
+  "I": 2,
+  "T": 1,
+  "WNS": 3
+ },
+ "withheld_alerts_without_failure": 17,
+ "count_query_ms": 0.23953499999862515
+}

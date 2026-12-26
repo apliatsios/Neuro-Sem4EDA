@@ -1,0 +1,445 @@
+@prefix :       <http://example.org/sem4eda#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix sosa:   <http://www.w3.org/ns/sosa/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix vann:   <http://purl.org/vocab/vann/> .
+
+#################################################################################################
+#  Neuro-Sem4EDA ontology (OWL 2 DL)
+#
+#  Extends the Sem4EDA ontology (A. Pliatsios and M. Dossis, Computers 15(2):103, 2026) with the
+#  terms used by the Neuro-Sem4EDA bridge, rule base and diagnosis history.
+#  Every term carries :introducedIn, which states its origin:
+#     "Sem4EDA"               term of the Sem4EDA ontology, reused unchanged
+#     "Neuro-Sem4EDA conf."   introduced in the SEEDA-CECNSM 2026 conference version
+#     "Neuro-Sem4EDA"         introduced in the journal article
+#  The namespace is the one used by the code (http://example.org/sem4eda#).
+#  Units: temperature in degC, voltage normalized to nominal (1 = nominal), current in A,
+#  slack and clock period in ns, power in W, utilizations as fractions in [0, 1],
+#  slopes per minute, times to failure in minutes.
+#################################################################################################
+
+<http://example.org/sem4eda>
+    a owl:Ontology ;
+    owl:versionInfo "1.1" ;
+    dcterms:title "Neuro-Sem4EDA ontology"@en ;
+    dcterms:description "Ontology for neuro-symbolic fault prediction and root-cause diagnosis in FPGA-based EDA-IoT systems: sensing (aligned with SOSA/SSN), hardware and EDA design facts, predictive alerts and trends, diagnoses, mitigation actions, and a persistent diagnosis history with confirmed failures."@en ;
+    dcterms:creator "Antonios Pliatsios", "Panagiotis Mpatos", "Michael Dossis" ;
+    dcterms:license <https://opensource.org/licenses/MIT> ;
+    rdfs:seeAlso <https://doi.org/10.3390/computers15020103> ;
+    vann:preferredNamespacePrefix "sem" ;
+    vann:preferredNamespaceUri "http://example.org/sem4eda#" .
+
+### Annotation properties ########################################################################
+
+:introducedIn a owl:AnnotationProperty ;
+    rdfs:label "introduced in"@en ;
+    rdfs:comment "Origin of the term: Sem4EDA, the Neuro-Sem4EDA conference version, or the journal article."@en .
+
+:unit a owl:AnnotationProperty ;
+    rdfs:label "unit"@en ;
+    rdfs:comment "Unit of the values of a data property."@en .
+
+### External terms used (declared, not imported) #################################################
+
+sosa:Sensor a owl:Class ; rdfs:isDefinedBy <http://www.w3.org/ns/sosa/> .
+sosa:Observation a owl:Class ; rdfs:isDefinedBy <http://www.w3.org/ns/sosa/> .
+sosa:ObservableProperty a owl:Class ; rdfs:isDefinedBy <http://www.w3.org/ns/sosa/> .
+sosa:Procedure a owl:Class ; rdfs:isDefinedBy <http://www.w3.org/ns/sosa/> .
+sosa:resultTime a owl:DatatypeProperty ; rdfs:range xsd:dateTime ; rdfs:isDefinedBy <http://www.w3.org/ns/sosa/> .
+prov:Entity a owl:Class ; rdfs:isDefinedBy <http://www.w3.org/ns/prov#> .
+prov:generatedAtTime a owl:DatatypeProperty ; rdfs:range xsd:dateTime ; rdfs:isDefinedBy <http://www.w3.org/ns/prov#> .
+prov:wasDerivedFrom a owl:ObjectProperty ; rdfs:isDefinedBy <http://www.w3.org/ns/prov#> .
+
+#################################################################################################
+#  1. Sensing (aligned with SOSA/SSN)
+#################################################################################################
+
+:Sensor a owl:Class ;
+    rdfs:subClassOf sosa:Sensor ;
+    rdfs:label "Sensor"@en ;
+    rdfs:comment "A device that monitors an FPGA-based IoT component."@en ;
+    :introducedIn "Sem4EDA" .
+
+:TemperatureSensor a owl:Class ;
+    rdfs:subClassOf :Sensor ;
+    rdfs:label "Temperature sensor"@en ;
+    rdfs:comment "Measures the operating (junction) temperature of a device."@en ;
+    :introducedIn "Sem4EDA" .
+
+:AmbientTemperatureSensor a owl:Class ;
+    rdfs:subClassOf :TemperatureSensor ;
+    rdfs:label "Ambient temperature sensor"@en ;
+    rdfs:comment "Measures the temperature of the environment of a device."@en ;
+    :introducedIn "Neuro-Sem4EDA" .
+
+:VoltageCurrentSensor a owl:Class ;
+    rdfs:subClassOf :Sensor ;
+    rdfs:label "Voltage/current sensor"@en ;
+    rdfs:comment "Measures the supply voltage and the load current of a device (e.g., an on-board power monitor)."@en ;
+    :introducedIn "Neuro-Sem4EDA" .
+
+:Observation a owl:Class ;
+    rdfs:subClassOf sosa:Observation ;
+    rdfs:label "Observation"@en ;
+    rdfs:comment "A timestamped telemetry reading."@en ;
+    :introducedIn "Sem4EDA" .
+
+:TelemetryWindow a owl:Class ;
+    rdfs:label "Telemetry window"@en ;
+    rdfs:comment "The window of recent observations that a predictor scores and from which trends are abstracted."@en ;
+    :introducedIn "Neuro-Sem4EDA" .
+
+:MonitoredQuantity a owl:Class ;
+    rdfs:subClassOf sosa:ObservableProperty ;
+    rdfs:label "Monitored quantity"@en ;
+    :introducedIn "Neuro-Sem4EDA" .
+
+:OperatingTemperature a owl:Class ; rdfs:subClassOf :MonitoredQuantity ;
+    rdfs:label "Operating temperature"@en ; rdfs:comment "Junction temperature T_op."@en ; :introducedIn "Neuro-Sem4EDA" .
+:AmbientTemperature a owl:Class ; rdfs:subClassOf :MonitoredQuantity ;
+    rdfs:label "Ambient temperature"@en ; rdfs:comment "Temperature of the environment T_amb."@en ; :introducedIn "Neuro-Sem4EDA" .
+:SupplyVoltage a owl:Class ; rdfs:subClassOf :MonitoredQuantity ;
+    rdfs:label "Supply voltage"@en ; rdfs:comment "Core supply voltage V_in."@en ; :introducedIn "Neuro-Sem4EDA" .
+:LoadCurrent a owl:Class ; rdfs:subClassOf :MonitoredQuantity ;
+    rdfs:label "Load current"@en ; rdfs:comment "Current drawn by the device I_load."@en ; :introducedIn "Neuro-Sem4EDA" .
+[] a owl:AllDisjointClasses ; owl:members ( :OperatingTemperature :AmbientTemperature :SupplyVoltage :LoadCurrent ) .
+
+#################################################################################################
+#  2. Hardware and EDA design
+#################################################################################################
+
+:IoTDevice a owl:Class ;
+    rdfs:label "IoT device"@en ;
+    rdfs:comment "A deployed device (e.g., a smart-city node) that contains hardware components."@en ;
+    :introducedIn "Sem4EDA" .
+
+:HardwareComponent a owl:Class ;
+    rdfs:label "Hardware component"@en ;
+    :introducedIn "Sem4EDA" .
+
+:FPGA a owl:Class ;
+    rdfs:subClassOf :HardwareComponent ;
+    rdfs:label "FPGA"@en ;
+    rdfs:comment "A field-programmable gate array device (e.g., xczu9eg on a ZCU102 board)."@en ;
+    :introducedIn "Sem4EDA" .
+
+:FPGABlock a owl:Class ;
+    rdfs:subClassOf :HardwareComponent ;
+    rdfs:label "FPGA block"@en ;
+    rdfs:comment "A monitored region of an FPGA that implements one or more accelerator kernels and is described by its own EDA facts."@en ;
+    :introducedIn "Neuro-Sem4EDA" .
+
+:FPGAResource a owl:Class ;
+    rdfs:label "FPGA resource"@en ;
+    rdfs:comment "A type of programmable resource whose utilization and power are reported by the EDA tool."@en ;
+    :introducedIn "Neuro-Sem4EDA" .
+:DSPSlice a owl:Class ; rdfs:subClassOf :FPGAResource ; rdfs:label "DSP slice"@en ; :introducedIn "Neuro-Sem4EDA" .
+:LookUpTable a owl:Class ; rdfs:subClassOf :FPGAResource ; rdfs:label "Look-up table (LUT)"@en ; :introducedIn "Neuro-Sem4EDA" .
+:FlipFlop a owl:Class ; rdfs:subClassOf :FPGAResource ; rdfs:label "Flip-flop"@en ; :introducedIn "Neuro-Sem4EDA" .
+:BlockRAM a owl:Class ; rdfs:subClassOf :FPGAResource ; rdfs:label "Block RAM"@en ; :introducedIn "Neuro-Sem4EDA" .
+[] a owl:AllDisjointClasses ; owl:members ( :DSPSlice :LookUpTable :FlipFlop :BlockRAM ) .
+
+:ClockDomain a owl:Class ;
+    rdfs:label "Clock domain"@en ;
+    rdfs:comment "A clock and the logic it drives; carries the clock period of the timing constraint."@en ;
+    :introducedIn "Neuro-Sem4EDA" .
+
+:TimingConstraint a owl:Class ;
+    rdfs:label "Timing constraint"@en ;
+    rdfs:comment "A timing requirement of a component, with its slack as reported after implementation."@en ;
+    :introducedIn "Sem4EDA" .
+
+:Design a owl:Class ;
+    rdfs:label "Design"@en ;
+    rdfs:comment "A hardware design (e.g., a high-level-synthesis kernel) mapped onto a block."@en ;
+    :introducedIn "Neuro-Sem4EDA" .
+
+:Implementation a owl:Class ;
+    rdfs:label "Implementation"@en ;
+    rdfs:comment "A placed and routed implementation of a design for a given device and clock target; the source of the EDA reports."@en ;
+    :introducedIn "Neuro-Sem4EDA" .
+
+:EDA_Tool a owl:Class ;
+    rdfs:label "EDA tool"@en ;
+    rdfs:comment "An electronic design automation tool (e.g., AMD Vivado)."@en ;
+    :introducedIn "Sem4EDA" .
+
+:Report a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "EDA report"@en ;
+    rdfs:comment "A report generated by an EDA tool; design facts are derived from it."@en ;
+    :introducedIn "Neuro-Sem4EDA" .
+:UtilizationReport a owl:Class ; rdfs:subClassOf :Report ; rdfs:label "Utilization report"@en ; :introducedIn "Neuro-Sem4EDA" .
+:TimingReport a owl:Class ; rdfs:subClassOf :Report ; rdfs:label "Timing report"@en ; :introducedIn "Neuro-Sem4EDA" .
+:PowerReport a owl:Class ; rdfs:subClassOf :Report ; rdfs:label "Power report"@en ; :introducedIn "Neuro-Sem4EDA" .
+[] a owl:AllDisjointClasses ; owl:members ( :UtilizationReport :TimingReport :PowerReport ) .
+
+#################################################################################################
+#  3. Prediction
+#################################################################################################
+
+:Predictor a owl:Class ;
+    rdfs:subClassOf sosa:Procedure ;
+    rdfs:label "Predictor"@en ;
+    rdfs:comment "A sub-symbolic detector that maps a telemetry window to an anomaly score in [0, 1]."@en ;
+    :introducedIn "Neuro-Sem4EDA" .
+:LSTMPredictor a owl:Class ; rdfs:subClassOf :Predictor ; rdfs:label "LSTM predictor"@en ; :introducedIn "Neuro-Sem4EDA conf." .
+:GRUPredictor a owl:Class ; rdfs:subClassOf :Predictor ; rdfs:label "GRU predictor"@en ; :introducedIn "Neuro-Sem4EDA" .
+:TCNPredictor a owl:Class ; rdfs:subClassOf :Predictor ; rdfs:label "TCN predictor"@en ; :introducedIn "Neuro-Sem4EDA" .
+:IsolationForestPredictor a owl:Class ; rdfs:subClassOf :Predictor ; rdfs:label "Isolation forest predictor"@en ; :introducedIn "Neuro-Sem4EDA" .
+[] a owl:AllDisjointClasses ; owl:members ( :LSTMPredictor :GRUPredictor :TCNPredictor :IsolationForestPredictor ) .
+
+:PredictiveAlert a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Predictive alert"@en ;
+    rdfs:comment "Raised when the predictor's score exceeds the alert threshold; carries the score, the operating point and the observed trends."@en ;
+    :introducedIn "Sem4EDA" .
+
+:Trend a owl:Class ;
+    rdfs:label "Trend"@en ;
+    rdfs:comment "A qualitative descriptor of the recent telemetry, abstracted by the bridge from the slopes over the trend window."@en ;
+    :introducedIn "Neuro-Sem4EDA" .
+
+:RisingTemperature a owl:NamedIndividual, :Trend ;
+    rdfs:label "Rising temperature"@en ;
+    rdfs:comment "The slope of the operating temperature exceeds theta_T."@en ; :introducedIn "Neuro-Sem4EDA" .
+:FallingVoltage a owl:NamedIndividual, :Trend ;
+    rdfs:label "Falling voltage"@en ;
+    rdfs:comment "The slope of the supply voltage is below theta_V."@en ; :introducedIn "Neuro-Sem4EDA" .
+:RisingCurrent a owl:NamedIndividual, :Trend ;
+    rdfs:label "Rising current"@en ;
+    rdfs:comment "The slope of the load current exceeds theta_I."@en ; :introducedIn "Neuro-Sem4EDA" .
+:PowerDriven a owl:NamedIndividual, :Trend ;
+    rdfs:label "Power driven"@en ;
+    rdfs:comment "The current rises faster than leakage alone explains (dI/dt > kappa dT/dt): workload-driven heating."@en ; :introducedIn "Neuro-Sem4EDA" .
+:AmbientDriven a owl:NamedIndividual, :Trend ;
+    rdfs:label "Ambient driven"@en ;
+    rdfs:comment "The temperature change follows the ambient temperature: an environmental, non-design cause."@en ; :introducedIn "Neuro-Sem4EDA" .
+[] a owl:AllDifferent ; owl:distinctMembers ( :RisingTemperature :FallingVoltage :RisingCurrent :PowerDriven :AmbientDriven ) .
+
+#################################################################################################
+#  4. Diagnosis
+#################################################################################################
+
+:Diagnosis a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Diagnosis"@en ;
+    rdfs:comment "The conclusion of the rule base for an alert: a root cause, the affected component and a recommended action."@en ;
+    :introducedIn "Neuro-Sem4EDA" .
+
+:DiagnosticRule a owl:Class ;
+    rdfs:label "Diagnostic rule"@en ;
+    rdfs:comment "A SPARQL rule that maps trends and design facts to a root cause."@en ;
+    :introducedIn "Neuro-Sem4EDA" .
+:NS1 a owl:NamedIndividual, :DiagnosticRule ; rdfs:label "NS1: workload-driven heating"@en ;
+    rdfs:comment "Rising temperature and power-driven heating, not ambient driven; DSP-dominated power share (s_D >= 0.5) gives DSP-driven thermal stress, otherwise LUT over-activity."@en ; :introducedIn "Neuro-Sem4EDA" .
+:NS2 a owl:NamedIndividual, :DiagnosticRule ; rdfs:label "NS2: supply droop"@en ;
+    rdfs:comment "Falling voltage on a block with low timing slack (WNS <= 0.65 ns)."@en ; :introducedIn "Neuro-Sem4EDA" .
+:NS3 a owl:NamedIndividual, :DiagnosticRule ; rdfs:label "NS3: LUT over-activity"@en ;
+    rdfs:comment "Rising current without DSP-dominated power share."@en ; :introducedIn "Neuro-Sem4EDA" .
+:NS4 a owl:NamedIndividual, :DiagnosticRule ; rdfs:label "NS4: non-design thermal cause"@en ;
+    rdfs:comment "Rising temperature that is ambient driven or not power driven (e.g., degraded cooling)."@en ; :introducedIn "Neuro-Sem4EDA" .
+:NS5 a owl:NamedIndividual, :DiagnosticRule ; rdfs:label "NS5: margin-aware confirmation"@en ;
+    rdfs:comment "Confirms an explained alert only if a thermal or current limit is projected within the prediction horizon."@en ; :introducedIn "Neuro-Sem4EDA" .
+[] a owl:AllDifferent ; owl:distinctMembers ( :NS1 :NS2 :NS3 :NS4 :NS5 ) .
+
+:Fault a owl:Class ;
+    rdfs:label "Fault"@en ;
+    :introducedIn "Sem4EDA" .
+:ThermalFault a owl:Class ; rdfs:subClassOf :Fault ; rdfs:label "Thermal fault"@en ; :introducedIn "Sem4EDA" .
+:TimingFault a owl:Class ; rdfs:subClassOf :Fault ; rdfs:label "Timing fault"@en ; :introducedIn "Sem4EDA" .
+:PowerIssue a owl:Class ; rdfs:subClassOf :Fault ; rdfs:label "Power issue"@en ; :introducedIn "Sem4EDA" .
+
+:ThermalDSPFault a owl:Class ; rdfs:subClassOf :ThermalFault ;
+    rdfs:label "DSP-driven thermal fault"@en ;
+    rdfs:comment "Heating caused by DSP activity on a DSP-dominated block."@en ; :introducedIn "Neuro-Sem4EDA" .
+:CoolingFault a owl:Class ; rdfs:subClassOf :ThermalFault ;
+    rdfs:label "Cooling fault"@en ;
+    rdfs:comment "Heating with a non-design cause, such as degraded cooling or a hot environment."@en ; :introducedIn "Neuro-Sem4EDA" .
+:VoltageDroopFault a owl:Class ; rdfs:subClassOf :TimingFault ;
+    rdfs:label "Voltage droop fault"@en ;
+    rdfs:comment "Supply droop that erodes the timing slack of a low-margin block."@en ; :introducedIn "Neuro-Sem4EDA" .
+:LUTOverloadFault a owl:Class ; rdfs:subClassOf :PowerIssue ;
+    rdfs:label "LUT overload fault"@en ;
+    rdfs:comment "Over-activity of LUT logic that drives the current towards its limit."@en ; :introducedIn "Neuro-Sem4EDA" .
+:WorkloadFault a owl:Class ; rdfs:subClassOf :Fault ;
+    rdfs:label "Workload fault"@en ;
+    rdfs:comment "Workload-driven stress used by the degradation-tolerant rules when the design facts that distinguish DSP from LUT activity are missing."@en ; :introducedIn "Neuro-Sem4EDA" .
+[] a owl:AllDisjointClasses ; owl:members ( :ThermalFault :TimingFault :PowerIssue ) .
+:ThermalDSPFault owl:disjointWith :CoolingFault .
+
+:MitigationAction a owl:Class ;
+    rdfs:label "Mitigation action"@en ;
+    rdfs:comment "A corrective directive recommended by a diagnosis."@en ;
+    :introducedIn "Neuro-Sem4EDA" .
+:ClockGating a owl:NamedIndividual, :MitigationAction ; rdfs:label "Clock-gate or throttle DSP slices"@en ; :introducedIn "Neuro-Sem4EDA" .
+:FrequencyScaling a owl:NamedIndividual, :MitigationAction ; rdfs:label "Reduce clock frequency or raise supply margin"@en ; :introducedIn "Neuro-Sem4EDA" .
+:PowerGating a owl:NamedIndividual, :MitigationAction ; rdfs:label "Power-gate or throttle LUT logic"@en ; :introducedIn "Neuro-Sem4EDA" .
+:CoolingInspection a owl:NamedIndividual, :MitigationAction ; rdfs:label "Inspect cooling and environment"@en ; :introducedIn "Neuro-Sem4EDA" .
+:WorkloadThrottling a owl:NamedIndividual, :MitigationAction ; rdfs:label "Throttle the workload"@en ; :introducedIn "Neuro-Sem4EDA" .
+[] a owl:AllDifferent ; owl:distinctMembers ( :ClockGating :FrequencyScaling :PowerGating :CoolingInspection :WorkloadThrottling ) .
+
+#################################################################################################
+#  5. Diagnosis history
+#################################################################################################
+
+:FailureEvent a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Failure event"@en ;
+    rdfs:comment "A failure confirmed after the fact (by an engineer, a post-mortem analysis or, in simulation, the ground truth), with its time, mode and confirmed cause."@en ;
+    :introducedIn "Neuro-Sem4EDA" .
+
+:DecisionStatus a owl:Class ;
+    rdfs:label "Decision status"@en ;
+    rdfs:comment "Outcome of the bridge for an alert."@en ;
+    :introducedIn "Neuro-Sem4EDA" .
+:Diagnosed a owl:NamedIndividual, :DecisionStatus ; rdfs:label "Diagnosed"@en ;
+    rdfs:comment "A rule explained the alert; a diagnosis was asserted and forwarded."@en ; :introducedIn "Neuro-Sem4EDA" .
+:Withheld a owl:NamedIndividual, :DecisionStatus ; rdfs:label "Withheld"@en ;
+    rdfs:comment "No rule explained the alert; under the strict policy it was not forwarded."@en ; :introducedIn "Neuro-Sem4EDA" .
+:Forwarded a owl:NamedIndividual, :DecisionStatus ; rdfs:label "Forwarded unexplained"@en ;
+    rdfs:comment "No rule explained the alert; under policy B it was forwarded as unexplained."@en ; :introducedIn "Neuro-Sem4EDA" .
+[] a owl:AllDifferent ; owl:distinctMembers ( :Diagnosed :Withheld :Forwarded ) .
+
+[] a owl:AllDisjointClasses ;
+   owl:members ( :Sensor :HardwareComponent :Report :PredictiveAlert :Trend :Diagnosis :Fault
+                 :MitigationAction :FailureEvent :DecisionStatus :DiagnosticRule :Predictor ) .
+
+#################################################################################################
+#  Object properties
+#################################################################################################
+
+:hasObservation a owl:ObjectProperty ; rdfs:domain :Sensor ; rdfs:range :Observation ;
+    rdfs:label "has observation"@en ; :introducedIn "Sem4EDA" .
+:observedProperty a owl:ObjectProperty ; rdfs:domain :Observation ; rdfs:range :MonitoredQuantity ;
+    rdfs:label "observed property"@en ; :introducedIn "Neuro-Sem4EDA" .
+:connectedTo a owl:ObjectProperty ; rdfs:domain :Sensor ; rdfs:range :HardwareComponent ;
+    rdfs:label "connected to"@en ; rdfs:comment "The component a sensor monitors."@en ; :introducedIn "Sem4EDA" .
+:hasComponent a owl:ObjectProperty ; rdfs:domain :IoTDevice ; rdfs:range :HardwareComponent ;
+    rdfs:label "has component"@en ; :introducedIn "Sem4EDA" .
+:isPartOf a owl:ObjectProperty ; rdfs:domain :FPGABlock ; rdfs:range :FPGA ;
+    rdfs:label "is part of"@en ; :introducedIn "Neuro-Sem4EDA" .
+:hasBlock a owl:ObjectProperty ; owl:inverseOf :isPartOf ;
+    rdfs:label "has block"@en ; :introducedIn "Neuro-Sem4EDA" .
+:usesResource a owl:ObjectProperty ; rdfs:domain :FPGABlock ; rdfs:range :FPGAResource ;
+    rdfs:label "uses resource"@en ; :introducedIn "Neuro-Sem4EDA" .
+:inClockDomain a owl:ObjectProperty ; rdfs:domain :FPGABlock ; rdfs:range :ClockDomain ;
+    rdfs:label "in clock domain"@en ; :introducedIn "Neuro-Sem4EDA" .
+:hasTimingConstraint a owl:ObjectProperty ; rdfs:domain :HardwareComponent ; rdfs:range :TimingConstraint ;
+    rdfs:label "has timing constraint"@en ; :introducedIn "Sem4EDA" .
+:implements a owl:ObjectProperty ; rdfs:domain :FPGABlock ; rdfs:range :Design ;
+    rdfs:label "implements"@en ; :introducedIn "Neuro-Sem4EDA" .
+:implementationOf a owl:ObjectProperty ; rdfs:domain :Implementation ; rdfs:range :Design ;
+    rdfs:label "implementation of"@en ; :introducedIn "Neuro-Sem4EDA" .
+:generatesReport a owl:ObjectProperty ; rdfs:domain :EDA_Tool ; rdfs:range :Report ;
+    rdfs:label "generates report"@en ; :introducedIn "Sem4EDA" .
+:reportOf a owl:ObjectProperty ; rdfs:domain :Report ; rdfs:range :Implementation ;
+    rdfs:label "report of"@en ; :introducedIn "Neuro-Sem4EDA" .
+:describes a owl:ObjectProperty ; rdfs:domain :Report ; rdfs:range :FPGABlock ;
+    rdfs:label "describes"@en ; rdfs:comment "Links a report to the block whose facts are derived from it, so that a diagnosis can be traced back to its evidence."@en ; :introducedIn "Neuro-Sem4EDA" .
+:hasPredictedFault a owl:ObjectProperty ; rdfs:domain :Sensor ; rdfs:range :PredictiveAlert ;
+    rdfs:label "has predicted fault"@en ; :introducedIn "Neuro-Sem4EDA conf." .
+:raisedBy a owl:ObjectProperty ; rdfs:domain :PredictiveAlert ; rdfs:range :Predictor ;
+    rdfs:label "raised by"@en ; :introducedIn "Neuro-Sem4EDA" .
+:basedOnWindow a owl:ObjectProperty ; rdfs:domain :PredictiveAlert ; rdfs:range :TelemetryWindow ;
+    rdfs:label "based on window"@en ; :introducedIn "Neuro-Sem4EDA" .
+:observedTrend a owl:ObjectProperty ; rdfs:domain :PredictiveAlert ; rdfs:range :Trend ;
+    rdfs:label "observed trend"@en ; :introducedIn "Neuro-Sem4EDA" .
+:hasDiagnosis a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain :PredictiveAlert ; rdfs:range :Diagnosis ;
+    rdfs:label "has diagnosis"@en ; :introducedIn "Neuro-Sem4EDA" .
+:hasRootCause a owl:ObjectProperty ; rdfs:domain :Diagnosis ;
+    rdfs:label "has root cause"@en ;
+    rdfs:comment "The fault class of the diagnosed cause (the class IRI is used as an individual, OWL 2 punning)."@en ; :introducedIn "Neuro-Sem4EDA" .
+:appliedRule a owl:ObjectProperty ; rdfs:domain :Diagnosis ; rdfs:range :DiagnosticRule ;
+    rdfs:label "applied rule"@en ; :introducedIn "Neuro-Sem4EDA" .
+:recommends a owl:ObjectProperty ; rdfs:domain :Diagnosis ; rdfs:range :MitigationAction ;
+    rdfs:label "recommends"@en ; :introducedIn "Neuro-Sem4EDA" .
+:aboutComponent a owl:ObjectProperty ; rdfs:range :HardwareComponent ;
+    rdfs:label "about component"@en ; rdfs:comment "The component an alert, diagnosis or failure event refers to."@en ; :introducedIn "Neuro-Sem4EDA" .
+:hasStatus a owl:ObjectProperty, owl:FunctionalProperty ; rdfs:domain :PredictiveAlert ; rdfs:range :DecisionStatus ;
+    rdfs:label "has status"@en ; :introducedIn "Neuro-Sem4EDA" .
+:confirmedBy a owl:ObjectProperty ; rdfs:domain :Diagnosis ; rdfs:range :FailureEvent ;
+    rdfs:label "confirmed by"@en ; rdfs:comment "Links a diagnosis to the failure it anticipated."@en ; :introducedIn "Neuro-Sem4EDA" .
+:hasConfirmedCause a owl:ObjectProperty ; rdfs:domain :FailureEvent ;
+    rdfs:label "has confirmed cause"@en ; rdfs:comment "Fault class established after the failure (class IRI used as an individual)."@en ; :introducedIn "Neuro-Sem4EDA" .
+
+#################################################################################################
+#  Data properties
+#################################################################################################
+
+:hasID a owl:DatatypeProperty ; rdfs:domain :Sensor ; rdfs:range xsd:string ;
+    rdfs:label "has ID"@en ; :introducedIn "Sem4EDA" .
+:hasTimestamp a owl:DatatypeProperty ; rdfs:domain :Observation ; rdfs:range xsd:dateTime ;
+    rdfs:label "has timestamp"@en ; :introducedIn "Sem4EDA" .
+:hasTemperatureReading a owl:DatatypeProperty ; rdfs:domain :Observation ; rdfs:range xsd:double ;
+    rdfs:label "has temperature reading"@en ; :unit "degC" ; :introducedIn "Sem4EDA" .
+:hasVoltageLevel a owl:DatatypeProperty ; rdfs:domain :Observation ; rdfs:range xsd:double ;
+    rdfs:label "has voltage level"@en ; :unit "normalized (1 = nominal)" ; :introducedIn "Sem4EDA" .
+:hasCurrentDraw a owl:DatatypeProperty ; rdfs:range xsd:double ;
+    rdfs:label "has current draw"@en ; :unit "A" ; :introducedIn "Sem4EDA" .
+:hasOperatingTemperature a owl:DatatypeProperty ; rdfs:range xsd:double ;
+    rdfs:label "has operating temperature"@en ; :unit "degC" ; :introducedIn "Sem4EDA" .
+
+:hasUtilizationPercentage a owl:DatatypeProperty ; rdfs:range xsd:double ;
+    rdfs:label "has utilization percentage"@en ; :introducedIn "Sem4EDA" .
+:hasDSPUtilization a owl:DatatypeProperty ; rdfs:subPropertyOf :hasUtilizationPercentage ;
+    rdfs:domain :FPGABlock ; rdfs:range xsd:double ;
+    rdfs:label "has DSP utilization"@en ; :unit "fraction [0, 1]" ; :introducedIn "Neuro-Sem4EDA" .
+:hasLUTUtilization a owl:DatatypeProperty ; rdfs:subPropertyOf :hasUtilizationPercentage ;
+    rdfs:domain :FPGABlock ; rdfs:range xsd:double ;
+    rdfs:label "has LUT utilization"@en ; :unit "fraction [0, 1]" ; :introducedIn "Neuro-Sem4EDA" .
+:hasDSPPowerShare a owl:DatatypeProperty ; rdfs:domain :FPGABlock ; rdfs:range xsd:double ;
+    rdfs:label "has DSP power share"@en ;
+    rdfs:comment "s_D: DSP fraction of the dynamic power of DSP and LUT logic, from the per-resource breakdown of the power report."@en ;
+    :unit "fraction [0, 1]" ; :introducedIn "Neuro-Sem4EDA" .
+:hasDynamicPower a owl:DatatypeProperty ; rdfs:domain :FPGABlock ; rdfs:range xsd:double ;
+    rdfs:label "has dynamic power"@en ; :unit "W" ; :introducedIn "Neuro-Sem4EDA" .
+:hasStaticPower a owl:DatatypeProperty ; rdfs:domain :FPGABlock ; rdfs:range xsd:double ;
+    rdfs:label "has static power"@en ; :unit "W" ; :introducedIn "Neuro-Sem4EDA" .
+:hasThermalResistance a owl:DatatypeProperty ; rdfs:domain :FPGABlock ; rdfs:range xsd:double ;
+    rdfs:label "has thermal resistance"@en ; :unit "degC/W" ; :introducedIn "Neuro-Sem4EDA" .
+:hasMaxCurrent a owl:DatatypeProperty ; rdfs:domain :HardwareComponent ; rdfs:range xsd:double ;
+    rdfs:label "has maximum current"@en ; :unit "A" ; :introducedIn "Neuro-Sem4EDA" .
+:hasMaxSafeTemperature a owl:DatatypeProperty ; rdfs:domain :HardwareComponent ; rdfs:range xsd:double ;
+    rdfs:label "has maximum safe temperature"@en ; :unit "degC" ; :introducedIn "Sem4EDA" .
+:hasSlackValue a owl:DatatypeProperty ; rdfs:domain :TimingConstraint ; rdfs:range xsd:double ;
+    rdfs:label "has slack value"@en ; rdfs:comment "Worst negative slack (WNS) at nominal conditions."@en ;
+    :unit "ns" ; :introducedIn "Sem4EDA" .
+:hasClockPeriod a owl:DatatypeProperty ; rdfs:domain :ClockDomain ; rdfs:range xsd:double ;
+    rdfs:label "has clock period"@en ; :unit "ns" ; :introducedIn "Neuro-Sem4EDA" .
+:hasKernelName a owl:DatatypeProperty ; rdfs:domain :Design ; rdfs:range xsd:string ;
+    rdfs:label "has kernel name"@en ; :introducedIn "Neuro-Sem4EDA" .
+:hasBenchmarkSuite a owl:DatatypeProperty ; rdfs:domain :Design ; rdfs:range xsd:string ;
+    rdfs:label "has benchmark suite"@en ; rdfs:comment "e.g., MachSuite, PolyBench."@en ; :introducedIn "Neuro-Sem4EDA" .
+:hasTargetDevice a owl:DatatypeProperty ; rdfs:domain :Implementation ; rdfs:range xsd:string ;
+    rdfs:label "has target device"@en ; rdfs:comment "e.g., xczu9eg-ffvb1156-2-i."@en ; :introducedIn "Neuro-Sem4EDA" .
+:hasToolVersion a owl:DatatypeProperty ; rdfs:domain :Report ; rdfs:range xsd:string ;
+    rdfs:label "has tool version"@en ; :introducedIn "Neuro-Sem4EDA" .
+
+:hasConfidence a owl:DatatypeProperty, owl:FunctionalProperty ; rdfs:domain :PredictiveAlert ; rdfs:range xsd:double ;
+    rdfs:label "has confidence"@en ; rdfs:comment "Anomaly score of the predictor at the alert time."@en ;
+    :unit "probability [0, 1]" ; :introducedIn "Neuro-Sem4EDA conf." .
+:hasTemperatureSlope a owl:DatatypeProperty ; rdfs:domain :PredictiveAlert ; rdfs:range xsd:double ;
+    rdfs:label "has temperature slope"@en ; :unit "degC/min" ; :introducedIn "Neuro-Sem4EDA" .
+:hasCurrentSlope a owl:DatatypeProperty ; rdfs:domain :PredictiveAlert ; rdfs:range xsd:double ;
+    rdfs:label "has current slope"@en ; :unit "A/min" ; :introducedIn "Neuro-Sem4EDA" .
+:timeToFailure a owl:DatatypeProperty ; rdfs:range xsd:double ;
+    rdfs:label "time to failure"@en ; rdfs:comment "Projected time until a limit is reached (rule NS5)."@en ;
+    :unit "min" ; :introducedIn "Sem4EDA" .
+:hasWindowLength a owl:DatatypeProperty ; rdfs:domain :TelemetryWindow ; rdfs:range xsd:integer ;
+    rdfs:label "has window length"@en ; :unit "samples" ; :introducedIn "Neuro-Sem4EDA" .
+:hasAlertThreshold a owl:DatatypeProperty ; rdfs:domain :Predictor ; rdfs:range xsd:double ;
+    rdfs:label "has alert threshold"@en ; rdfs:comment "tau, selected on validation data."@en ; :introducedIn "Neuro-Sem4EDA" .
+:hasPredictionHorizon a owl:DatatypeProperty ; rdfs:domain :Predictor ; rdfs:range xsd:double ;
+    rdfs:label "has prediction horizon"@en ; :unit "min" ; :introducedIn "Neuro-Sem4EDA" .
+:hasFailureMode a owl:DatatypeProperty ; rdfs:domain :FailureEvent ; rdfs:range xsd:string ;
+    rdfs:label "has failure mode"@en ;
+    rdfs:comment "T: thermal limit reached; WNS: timing violation (negative slack); I: current limit reached."@en ;
+    :introducedIn "Neuro-Sem4EDA" .
+:isCorrect a owl:DatatypeProperty ; rdfs:domain :Diagnosis ; rdfs:range xsd:boolean ;
+    rdfs:label "is correct"@en ; rdfs:comment "Whether the diagnosed cause equals the confirmed cause."@en ; :introducedIn "Neuro-Sem4EDA" .

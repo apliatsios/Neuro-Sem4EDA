@@ -200,6 +200,14 @@ class KnowledgeGraph:
         g.add((sen, RDF.type, SEM.Sensor))
         g.add((sen, SEM.hasID, Literal(sid)))
         g.add((sen, SEM.connectedTo, blk))
+        # provenance: the three Vivado reports the facts above were taken from
+        g.add((SEM.Vivado, RDF.type, SEM.EDA_Tool))
+        for suffix, cls in (("utilization", SEM.UtilizationReport), ("timing", SEM.TimingReport),
+                            ("power", SEM.PowerReport)):
+            rep = SEM[f"{blk_id}_{suffix}_report"]
+            g.add((rep, RDF.type, cls))
+            g.add((rep, SEM.describes, blk))
+            g.add((SEM.Vivado, SEM.generatesReport, rep))
 
     def bridge(self, sid, p_anom, flags, fallback=False, op=None):
         """Algorithm 1 (extended): assert alert + confidence + trend abstraction, then reason."""
